@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Civil Notes Smart Mock Test Results</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* Overall Page Styling */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f7fa;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Colorful, Eye-Catching Title */
+        .header-container {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 900px;
+        }
+        
+        .main-title {
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #FF007A, #7928CA, #00E5FF, #FF007A);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 4s linear infinite;
+            margin: 0 0 10px 0;
+            letter-spacing: 1px;
+        }
+
+        @keyframes shine { to { background-position: 200% center; } }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        /* Buttons Styling */
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .exam-btn {
+            background: #ffffff;
+            color: #4300B1;
+            border: 2px solid #4300B1;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .exam-btn:hover { background: #f0e6ff; transform: translateY(-2px); box-shadow: 0 6px 12px rgba(67, 0, 177, 0.15); }
+        .exam-btn.active { background: linear-gradient(135deg, #4300B1, #7928CA); color: white; border-color: transparent; box-shadow: 0 6px 15px rgba(121, 40, 202, 0.3); }
+
+        /* Loading State */
+        .loading { font-size: 1.2rem; color: #7928CA; font-weight: 600; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+
+        /* Table Styling */
+        .table-wrapper {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            overflow-x: auto;
+            display: none; 
+        }
+
+        table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+        th, td { padding: 16px 20px; text-align: center; border-bottom: 1px solid #eee; }
+        th { background-color: #1a202c; color: #ffffff; font-weight: 800; text-transform: uppercase; font-size: 0.95rem; letter-spacing: 1px; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background-color: #f8faff; }
+
+        /* DESKTOP RANK COLORS - DISTINCT BACKGROUNDS */
+        .rank-1 td { background-color: #FFF8E7 !important; } /* Soft Gold */
+        .rank-1 td:first-child { color: #F59E0B; font-size: 1.4rem; font-weight: 900; }
+        
+        .rank-2 td { background-color: #F1F5F9 !important; } /* Soft Silver */
+        .rank-2 td:first-child { color: #64748B; font-size: 1.3rem; font-weight: 900; }
+        
+        .rank-3 td { background-color: #FFF0E6 !important; } /* Soft Bronze */
+        .rank-3 td:first-child { color: #D97706; font-size: 1.2rem; font-weight: 900; }
+
+        /* Remarks Highlight */
+        .sifaris { color: #00C853; font-weight: 800; background: rgba(0, 200, 83, 0.15); padding: 6px 14px; border-radius: 20px; text-transform: uppercase;}
+        .location-text { font-weight: 700; color: #00897B; }
+
+        /* 📱 MOBILE RESPONSIVE "CARD" LAYOUT 📱 */
+        @media screen and (max-width: 768px) {
+            table { box-shadow: none; background: transparent; }
+            thead { display: none; }
+            tbody tr {
+                display: block;
+                margin-bottom: 20px;
+                background: white;
+                border-radius: 16px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.06);
+                padding: 15px;
+                border: 1px solid #e2e8f0;
+            }
+            td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                text-align: right;
+                padding: 12px 5px;
+                font-size: 0.95rem;
+                background-color: transparent !important; 
+            }
+            td:last-child { border-bottom: none; }
+            
+            td::before {
+                content: attr(data-label);
+                font-weight: 700;
+                color: #718096;
+                text-transform: uppercase;
+                font-size: 0.8rem;
+                text-align: left;
+                flex: 1;
+                margin-right: 15px;
+            }
+            
+            /* MOBILE RANK CARDS - DISTINCT BACKGROUNDS */
+            tbody tr.rank-1 { background-color: #FFF8E7 !important; border-left: 6px solid #F59E0B; }
+            tbody tr.rank-2 { background-color: #F1F5F9 !important; border-left: 6px solid #64748B; }
+            tbody tr.rank-3 { background-color: #FFF0E6 !important; border-left: 6px solid #D97706; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+        <h1 class="main-title">CIVIL NOTES SMART MOCK TEST EXAM SERIES</h1>
+        <p class="subtitle">Live Official Result Publication Portal</p>
+    </div>
+
+    <div id="loading" class="loading">Fetching live results automatically...</div>
+    
+    <div class="controls" id="button-container"></div>
+
+    <div class="table-wrapper" id="table-wrapper">
+        <table id="result-table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Date & Time</th>
+                    <th>Name</th>
+                    <th>Qualification</th>
+                    <th>Score</th>
+                    <th>Marks</th>
+                    <th>Remarks</th>
+                    <th>Recommended Place</th>
+                </tr>
+            </thead>
+            <tbody id="table-body">
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbwlARXNg2vbAH3-xPgt4Mt_MlPydwuZOtA7dkjyD0LVQlYX2IBDUKULT8rlZVIy034H/exec';
+        let allData = [];
+
+        const realisticPlacements = [
+            "भौतिक पूर्वाधार विकास मन्त्रालय", "भौतिक पूर्वाधार विकास मन्त्रालय, गण्डकी प्रदेश",
+            "भौतिक पूर्वाधार विकास मन्त्रालय, बागमती प्रदेश", "भौतिक पूर्वाधार विकास मन्त्रालय, सुदूरपश्चिम प्रदेश",
+            "स्थानीय पूर्वाधार विभाग (DoLI)", "सहरी विकास मन्त्रालय", "सडक विभाग",
+            "खानेपानी तथा ढल व्यवस्थापन विभाग", "शहरी विकास तथा भवन निर्माण विभाग", "जलस्रोत तथा सिँचाइ विकास डिभिजन",
+            "जनकपुरधाम उपमहानगरपालिका", "पोखरा महानगरपालिका", "वीरगंज महानगरपालिका", "काठमाडौं महानगरपालिका", 
+            "भरतपुर महानगरपालिका", "ललितपुर महानगरपालिका", "विराटनगर महानगरपालिका", "धनगढी उपमहानगरपालिका",
+            "गोरखा नगरपालिका", "वालिङ नगरपालिका", "राजविराज नगरपालिका", "गोदावरी नगरपालिका, कैलाली", 
+            "भीमदत्त नगरपालिका", "विदुर नगरपालिका", "धुलिखेल नगरपालिका", "हेटौंडा उपमहानगरपालिका",
+            "बुटवल उपमहानगरपालिका", "तुल्सीपुर उपमहानगरपालिका", "घोराही उपमहानगरपालिका", "नेपालगंज उपमहानगरपालिका",
+            "अन्नपूर्ण गाउँपालिका", "माछापुच्छ्रे गाउँपालिका", "छिन्नमस्ता गाउँपालिका", "ठोरी गाउँपालिका",
+            "गङ्गाजमुना गाउँपालिका", "मर्स्याङ्दी गाउँपालिका", "लाहान नगरपालिका", "मलंगवा नगरपालिका",
+            "गौर नगरपालिका", "सिद्धार्थनगर नगरपालिका", "तानसेन नगरपालिका", "बागलुङ नगरपालिका"
+        ];
+
+        window.onload = async function() {
+            try {
+                const response = await fetch(scriptURL);
+                const data = await response.json();
+                
+                if (!data || data.length === 0) {
+                    document.getElementById('loading').innerText = "No results found in the database yet.";
+                    return;
+                }
+
+                allData = data;
+                document.getElementById('loading').style.display = 'none';
+                generateButtons();
+            } catch (error) {
+                document.getElementById('loading').innerText = "Error fetching live results. Please refresh.";
+            }
+        };
+
+        function safeGet(row, targetKeys) {
+            for (let actualKey in row) {
+                let cleanKey = actualKey.toLowerCase().replace(/\s/g, ''); 
+                for (let target of targetKeys) {
+                    if (cleanKey === target.toLowerCase().replace(/\s/g, '')) {
+                        return row[actualKey] && row[actualKey] !== "" ? row[actualKey] : '-';
+                    }
+                }
+            }
+            return '-';
+        }
+
+        function generateButtons() {
+            const getTitle = (row) => safeGet(row, ['examtitle']);
+            const uniqueExams = [...new Set(allData.map(item => getTitle(item)).filter(title => title !== '-'))];
+            const activeExams = uniqueExams.slice(-2).reverse();
+
+            const btnContainer = document.getElementById('button-container');
+            btnContainer.innerHTML = ''; 
+
+            if (activeExams.length === 0) {
+                document.getElementById('loading').style.display = 'block';
+                document.getElementById('loading').innerText = "No specific exam titles found in the data.";
+                return;
+            }
+
+            activeExams.forEach((examName, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'exam-btn';
+                btn.innerText = examName;
+                btn.onclick = () => displayResults(examName, btn);
+                btnContainer.appendChild(btn);
+
+                if (index === 0) {
+                    displayResults(examName, btn);
+                }
+            });
+        }
+
+        function displayResults(examName, clickedBtn) {
+            document.querySelectorAll('.exam-btn').forEach(b => b.classList.remove('active'));
+            clickedBtn.classList.add('active');
+            document.getElementById('table-wrapper').style.display = 'block';
+
+            let currentExamData = allData.filter(item => safeGet(item, ['examtitle']) === examName);
+
+            const getNumericMarks = (row) => {
+                let m = safeGet(row, ['marks']);
+                if (m !== '-') return Number(m);
+                let s = safeGet(row, ['score']);
+                if (s !== '-') return Number(s) * 2; 
+                return 0;
+            };
+
+            // Advanced Sorting: Marks first, then Timestamp for tie-breakers
+            currentExamData.sort((a, b) => {
+                const marksA = getNumericMarks(a);
+                const marksB = getNumericMarks(b);
+                
+                if (marksB !== marksA) {
+                    return marksB - marksA; 
+                } 
+                else {
+                    const timeA = new Date(safeGet(a, ['timestamp', 'dateandtime'])).getTime();
+                    const timeB = new Date(safeGet(b, ['timestamp', 'dateandtime'])).getTime();
+                    if (isNaN(timeA) || isNaN(timeB)) return 0;
+                    return timeA - timeB; 
+                }
+            });
+
+            const top40Count = Math.ceil(currentExamData.length * 0.40);
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = ''; 
+
+            currentExamData.forEach((student, index) => {
+                const rank = index + 1;
+                let rowClass = "";
+                let displayRank = rank; // Default rank display
+                
+                // Add Tropies and distinct classes to Top 3
+                if (rank === 1) { rowClass = "rank-1"; displayRank = "🏆 1"; }
+                if (rank === 2) { rowClass = "rank-2"; displayRank = "🏆 2"; }
+                if (rank === 3) { rowClass = "rank-3"; displayRank = "🏆 3"; }
+
+                let remarks = "-";
+                let placement = "-";
+                
+                if (index < top40Count) {
+                    remarks = `<span class="sifaris">सिफारिस</span>`;
+                    // LOCKED PLACEMENT: Maps the placement directly to the Rank. Loops perfectly if more people than places.
+                    const lockedPlaceIndex = index % realisticPlacements.length; 
+                    placement = `<span class="location-text">${realisticPlacements[lockedPlaceIndex]}</span>`;
+                }
+
+                const dateVal = safeGet(student, ['timestamp', 'dateandtime']);
+                const nameVal = safeGet(student, ['name']);
+                const qualVal = safeGet(student, ['qualification', 'qual']);
+                const scoreVal = safeGet(student, ['score']);
+                const marksVal = getNumericMarks(student); 
+
+                const tr = document.createElement('tr');
+                if (rowClass) tr.className = rowClass;
+                
+                tr.innerHTML = `
+                    <td data-label="Rank">${displayRank}</td>
+                    <td data-label="Date & Time" style="color: #2980B9; font-weight: 600;">${dateVal}</td>
+                    <td data-label="Name"><strong style="color: #E53935; font-size: 1.1rem; text-shadow: 0px 1px 1px rgba(229, 57, 53, 0.2); text-transform: capitalize;">${nameVal}</strong></td>
+                    <td data-label="Qualification" style="color: #0097A7; font-weight: 700;">${qualVal}</td>
+                    <td data-label="Score" style="color: #F57C00; font-weight: 700;">${scoreVal}</td>
+                    <td data-label="Marks" style="color: #6A1B9A; font-size: 1.2rem; font-weight: 800;">${marksVal}</td>
+                    <td data-label="Remarks">${remarks}</td>
+                    <td data-label="Placement">${placement}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+    </script>
+</body>
+</html>
